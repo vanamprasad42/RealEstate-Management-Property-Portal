@@ -774,7 +774,7 @@ const callExternalLlm = async (chatMessages, systemPrompt) => {
   // 4. Check APInex API (only if key exists and not explicitly failed previously)
   const apinexApiKey = process.env.APINEX_API_KEY;
   const apinexBaseUrl = process.env.APINEX_BASE_URL || 'https://api.apinex.bond/v1';
-  const apinexModel = process.env.APINEX_MODEL || 'free/gpt-6-luna';
+  const apinexModel = process.env.APINEX_MODEL || 'free/glm-5.3-flash';
 
   if (apinexApiKey && apinexApiKey.trim()) {
     try {
