@@ -5,11 +5,12 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setPropertiesRequest, setPropertiesSuccess, setPropertiesFail } from '../redux/slices/propertySlice';
 import { setCitiesRequest, setCitiesSuccess, setCitiesFail } from '../redux/slices/citySlice';
 import api from '../services/api';
-import { MapPin, Search, Home as HomeIcon, Key, Mail, Handshake, Eye, Headset, ArrowRight, Bot, Sparkles } from 'lucide-react';
+import { MapPin, Search, Home as HomeIcon, Key, Mail, Handshake, Eye, Headset, ArrowRight, Bot, Sparkles, Mic, MicOff } from 'lucide-react';
 import apartmentImg from '../assets/apartment_category.png';
 import villaImg from '../assets/villa_category.png';
 import houseImg from '../assets/house_category.png';
 import plotImg from '../assets/plot_category.png';
+import useVoiceSearch from '../hooks/useVoiceSearch';
 
 const Home = () => {
   const navigate = useNavigate();
@@ -112,6 +113,17 @@ const Home = () => {
     navigate(`/properties?${params.toString()}`);
   };
 
+  const {
+    isListening,
+    error: voiceError,
+    startListening,
+    stopListening
+  } = useVoiceSearch({
+    onResult: (transcript) => {
+      navigate(`/ai-assistant?query=${encodeURIComponent(transcript)}`);
+    }
+  });
+
   // Animation variants
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -207,11 +219,20 @@ const Home = () => {
                 <Search className="absolute left-3.5 top-3.5 text-gray-400" size={18} />
                 <input 
                   type="text" 
-                  placeholder="Search city, property, or ask AI..." 
+                  placeholder="Search city or property"
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
-                  className="w-full pl-11 pr-4 py-3 text-sm text-gray-900 bg-gray-50 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                  className="w-full pl-11 pr-11 py-3 text-sm text-gray-900 bg-gray-50 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                 />
+                <button
+                  type="button"
+                  onClick={isListening ? stopListening : startListening}
+                  title={isListening ? 'Stop voice search' : 'Search with AI using your voice'}
+                  aria-label={isListening ? 'Stop voice search' : 'Search with AI using your voice'}
+                  className={`absolute right-2 top-2 p-1.5 rounded-lg transition-colors ${isListening ? 'bg-rose-100 text-rose-600 animate-pulse' : 'text-gray-400 hover:text-primary hover:bg-indigo-50'}`}
+                >
+                  {isListening ? <MicOff size={17} /> : <Mic size={17} />}
+                </button>
               </div>
 
               <div className="relative">
@@ -252,6 +273,11 @@ const Home = () => {
                 <Search size={18} /> Search
               </motion.button>
             </form>
+            {(isListening || voiceError) && (
+              <p className={`mt-3 text-left text-xs ${voiceError ? 'text-rose-600' : 'text-primary'}`} role={voiceError ? 'alert' : 'status'}>
+                {voiceError || 'Listening… say something like “3 BHK in Hyderabad under 80 lakhs”.'}
+              </p>
+            )}
           </motion.div>
         </div>
       </section>

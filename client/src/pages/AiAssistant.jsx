@@ -30,7 +30,7 @@ import {
   Mic,
   MicOff
 } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import api from '../services/api';
 import AssistantMessage from '../components/AssistantMessage';
@@ -42,6 +42,7 @@ import useVoiceSearch from '../hooks/useVoiceSearch';
 
 const AiAssistant = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { userInfo } = useSelector((state) => state.auth);
 
   // Search in header
@@ -81,6 +82,7 @@ const AiAssistant = () => {
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false);
 
   const messagesEndRef = useRef(null);
+  const hasProcessedVoiceQuery = useRef(false);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -199,6 +201,18 @@ const AiAssistant = () => {
       handleSendMessage(transcript);
     }
   });
+
+  // A spoken request from the home page arrives here as a normal AI query.
+  useEffect(() => {
+    const voiceQuery = searchParams.get('query')?.trim();
+    if (!voiceQuery || hasProcessedVoiceQuery.current) return;
+
+    hasProcessedVoiceQuery.current = true;
+    handleSendMessage(voiceQuery);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete('query');
+    setSearchParams(nextParams, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   // Compare Handler
   const handleToggleCompare = (property) => {
