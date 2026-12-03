@@ -32,6 +32,25 @@ const Properties = () => {
   
   const [currentPage, setCurrentPage] = useState(Number(searchParams.get('pageNumber')) || 1);
 
+  // Keep the visible form in sync with searches opened from the home page,
+  // browser back/forward, and pagination links.
+  useEffect(() => {
+    setKeyword(searchParams.get('keyword') || '');
+    setCity(searchParams.get('city') || '');
+    setPropertyType(searchParams.get('propertyType') || '');
+    setListingType(searchParams.get('listingType') || '');
+    setMinPrice(searchParams.get('minPrice') || '');
+    setMaxPrice(searchParams.get('maxPrice') || '');
+    setBedrooms(searchParams.get('bedrooms') || '');
+    setBathrooms(searchParams.get('bathrooms') || '');
+    setAreaUnit(searchParams.get('areaUnit') || '');
+    setFacing(searchParams.get('facing') || '');
+    setCornerPlot(searchParams.get('cornerPlot') || '');
+    setPlotType(searchParams.get('plotType') || '');
+    setRoadWidth(searchParams.get('roadWidth') || '');
+    setCurrentPage(Number(searchParams.get('pageNumber')) || 1);
+  }, [searchParams]);
+
   // Fetch cities for select dropdown
   useEffect(() => {
     const fetchCities = async () => {

@@ -1,10 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Bot, X, Send, Sparkles, Minimize2, Maximize2, ExternalLink, RefreshCw } from 'lucide-react';
+import { Bot, X, Send, Sparkles, Minimize2, Maximize2, ExternalLink, RefreshCw, Mic, MicOff } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import AssistantMessage from './AssistantMessage';
 import AiPropertyCard from './AiPropertyCard';
 import ContactAgentModal from './ContactAgentModal';
+import useVoiceSearch from '../hooks/useVoiceSearch';
 
 const starterQuestions = [
   'Find 3 BHK in Hyderabad under 80 lakhs',
@@ -103,6 +104,18 @@ const AiChatWidget = () => {
       setLoading(false);
     }
   };
+
+  const {
+    isListening,
+    error: voiceError,
+    startListening,
+    stopListening
+  } = useVoiceSearch({
+    onResult: (transcript) => {
+      setInputQuery(transcript);
+      handleSend(transcript);
+    }
+  });
 
   if (isDedicatedPage) return null;
 
@@ -248,6 +261,16 @@ const AiChatWidget = () => {
                 className="flex-1 bg-transparent px-3 py-1.5 text-xs text-gray-900 placeholder-gray-400 focus:outline-none"
               />
               <button
+                type="button"
+                onClick={isListening ? stopListening : startListening}
+                disabled={loading}
+                title={isListening ? 'Stop voice search' : 'Search with your voice'}
+                aria-label={isListening ? 'Stop voice search' : 'Search with your voice'}
+                className={`p-2 rounded-xl transition-colors ${isListening ? 'bg-rose-100 text-rose-600 animate-pulse' : 'text-gray-500 hover:bg-blue-50 hover:text-blue-600'} disabled:opacity-40`}
+              >
+                {isListening ? <MicOff size={15} /> : <Mic size={15} />}
+              </button>
+              <button
                 type="submit"
                 disabled={!inputQuery.trim() || loading}
                 className="bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white p-2 rounded-xl shadow-xs transition-colors cursor-pointer"
@@ -255,6 +278,11 @@ const AiChatWidget = () => {
                 <Send size={14} />
               </button>
             </form>
+            {(isListening || voiceError) && (
+              <p className={`mt-1.5 px-1 text-[11px] ${voiceError ? 'text-rose-600' : 'text-blue-600'}`} role={voiceError ? 'alert' : 'status'}>
+                {voiceError || 'Listening… say what you are looking for.'}
+              </p>
+            )}
           </div>
         </div>
       )}

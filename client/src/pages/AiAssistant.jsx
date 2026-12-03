@@ -26,7 +26,9 @@ import {
   Layers, 
   Scale,
   RefreshCw,
-  ExternalLink
+  ExternalLink,
+  Mic,
+  MicOff
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -36,6 +38,7 @@ import AiPropertyCard from '../components/AiPropertyCard';
 import ContactAgentModal from '../components/ContactAgentModal';
 import PropertyCompareModal from '../components/PropertyCompareModal';
 import AiPreferencesModal from '../components/AiPreferencesModal';
+import useVoiceSearch from '../hooks/useVoiceSearch';
 
 const AiAssistant = () => {
   const navigate = useNavigate();
@@ -184,6 +187,18 @@ const AiAssistant = () => {
       setLoading(false);
     }
   };
+
+  const {
+    isListening,
+    error: voiceError,
+    startListening,
+    stopListening
+  } = useVoiceSearch({
+    onResult: (transcript) => {
+      setInputQuery(transcript);
+      handleSendMessage(transcript);
+    }
+  });
 
   // Compare Handler
   const handleToggleCompare = (property) => {
@@ -484,6 +499,17 @@ const AiAssistant = () => {
                 className="flex-1 bg-transparent py-2.5 px-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none"
               />
 
+              <button
+                type="button"
+                onClick={isListening ? stopListening : startListening}
+                disabled={loading}
+                title={isListening ? 'Stop voice search' : 'Search with your voice'}
+                aria-label={isListening ? 'Stop voice search' : 'Search with your voice'}
+                className={`p-2.5 rounded-xl transition-colors ${isListening ? 'bg-rose-100 text-rose-600 animate-pulse' : 'text-gray-500 hover:bg-blue-50 hover:text-blue-600'} disabled:opacity-40`}
+              >
+                {isListening ? <MicOff size={18} /> : <Mic size={18} />}
+              </button>
+
               <button 
                 type="submit"
                 disabled={!inputQuery.trim() || loading}
@@ -493,6 +519,11 @@ const AiAssistant = () => {
                 <Send size={14} />
               </button>
             </form>
+            {(isListening || voiceError) && (
+              <p className={`mt-2 px-2 text-xs ${voiceError ? 'text-rose-600' : 'text-blue-600'}`} role={voiceError ? 'alert' : 'status'}>
+                {voiceError || 'Listening… describe the property you want.'}
+              </p>
+            )}
           </div>
         </main>
 

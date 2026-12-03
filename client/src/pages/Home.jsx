@@ -105,11 +105,11 @@ const Home = () => {
 
   const handleSearch = (e) => {
     e.preventDefault();
-    let query = `?listingType=${listingType}`;
-    if (keyword) query += `&keyword=${keyword}`;
-    if (city) query += `&city=${city}`;
-    if (propertyType) query += `&propertyType=${propertyType}`;
-    navigate(`/properties${query}`);
+    const params = new URLSearchParams({ listingType });
+    if (keyword.trim()) params.set('keyword', keyword.trim());
+    if (city) params.set('city', city);
+    if (propertyType) params.set('propertyType', propertyType);
+    navigate(`/properties?${params.toString()}`);
   };
 
   // Animation variants

@@ -7,6 +7,8 @@ let featuredPropertiesCache = null;
 let featuredPropertiesCacheTime = 0;
 const FEATURED_CACHE_TTL = 60 * 1000; // 60 seconds
 
+const escapeRegex = (value = '') => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 export const invalidatePropertiesCache = () => {
   featuredPropertiesCache = null;
   featuredPropertiesCacheTime = 0;
@@ -86,11 +88,12 @@ export const getProperties = async (req, res) => {
     }
     
     if (req.query.keyword) {
+      const keyword = escapeRegex(req.query.keyword.trim());
       query.$or = [
-        { title: { $regex: req.query.keyword, $options: 'i' } },
-        { address: { $regex: req.query.keyword, $options: 'i' } },
-        { city: { $regex: req.query.keyword, $options: 'i' } },
-        { state: { $regex: req.query.keyword, $options: 'i' } }
+        { title: { $regex: keyword, $options: 'i' } },
+        { address: { $regex: keyword, $options: 'i' } },
+        { city: { $regex: keyword, $options: 'i' } },
+        { state: { $regex: keyword, $options: 'i' } }
       ];
     }
     
